@@ -1026,7 +1026,7 @@ class MuseEngine:
             try:
                 st = page.js("""(function(){
                     if (document.readyState === 'loading') return 'loading';
-                    var _ta=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]'); if (!_ta) return 'no-ta';
+                    var _ta=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]'); if (!_ta) return 'no-ta';
                     var h = document.querySelector('[data-hatch-shell-hydration-state]');
                     if (h && h.getAttribute('data-hatch-shell-hydration-state') !== 'hydrated') return 'hydrating';
                     var b = document.body ? (document.body.innerText || '') : '';
@@ -1083,7 +1083,7 @@ class MuseEngine:
                     time.sleep(0.08)
                     ready = self.page.js("""(function(){
                         return document.readyState === 'complete'
-                            && !!document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]')
+                            && !!document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]')
                             && document.querySelectorAll('div[class*="hatch-chat-groupable-bubble"]').length === 0;
                     })()""")
                     if ready:
@@ -1114,7 +1114,7 @@ class MuseEngine:
                 and getattr(self._ensure_local(), "proxy_config", None) == proxy
                 and (account_id is None or getattr(self, "current_acc_id", None) == account_id)):
             try:
-                if self.page.js("!!document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]')") and self._wait_ws_ready(self.page, timeout=8.0):
+                if self.page.js("!!document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]')") and self._wait_ws_ready(self.page, timeout=8.0):
                     return self.page
             except Exception:
                 pass
@@ -1426,8 +1426,8 @@ class MuseEngine:
                 && getComputedStyle(e).visibility !== 'hidden';
         }
         var ta = document.activeElement;
-        if (!ta || !ta.matches('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]') || !visible(ta)) {
-            ta = Array.from(document.querySelectorAll('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]')).find(visible);
+        if (!ta || !ta.matches('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]') || !visible(ta)) {
+            ta = Array.from(document.querySelectorAll('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]')).find(visible);
         }
         if (!ta) return null;
         var label = /^(?:send(?:\s+message)?|发送(?:消息)?|發送(?:訊息)?|傳送(?:訊息)?|送出)$/i;
@@ -1456,7 +1456,7 @@ class MuseEngine:
         " || b.getAttribute('aria-disabled') === 'true' || b.closest('[inert]')"
     )
     _SEND_STATE_JS = (
-        "(function(){var ta=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');"
+        "(function(){var ta=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');"
         "var b=" + _SEND_BUTTON_JS + ";"
         "return JSON.stringify({v:ta?(ta.value!==undefined?ta.value:(ta.innerText||'')):'',btn:b?("
         + _SEND_DISABLED_JS + "?2:1):0});})()"
@@ -1472,7 +1472,7 @@ class MuseEngine:
         # 1. 确保 textarea 滚动到视口中央并获得真实焦点
         try:
             self.page.js("""(function(){
-                var ta = document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');
+                var ta = document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');
                 if (ta) {
                     ta.scrollIntoView({block: 'center', inline: 'nearest'});
                     ta.focus();
@@ -1486,7 +1486,7 @@ class MuseEngine:
         wait_deadline = time.time() + 20.0
         while time.time() < wait_deadline:
             rect = self.page.js(
-                "(function(){var t=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');if(!t)return null;"
+                "(function(){var t=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');if(!t)return null;"
                 "var r=t.getBoundingClientRect();"
                 "return JSON.stringify({x:Math.round(r.left+r.width/2),"
                 "y:Math.round(r.top+r.height/2)});})()")
@@ -1511,7 +1511,7 @@ class MuseEngine:
         # 触发 React 18 原型 setter 以及 input/change 事件以同步发送按钮状态
         # （对于 DeepSeek/Codex 等 100KB+ 超长上下文，直接走原型 setter 仅需 <1s，避免 Input.insertText 逐字注入卡死）
         _SETTER_JS = (
-            "(function(t){var ta=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');"
+            "(function(t){var ta=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');"
             "if(!ta) return 0;"
             "ta.focus();"
             "if(ta.tagName==='TEXTAREA'){"
@@ -1552,7 +1552,7 @@ class MuseEngine:
                     self.page.send("Input.dispatchKeyEvent", params)
                 time.sleep(1.0)
                 try:
-                    if self.page.js("(function(){var t=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');return !t||!((t.value!==undefined?t.value:t.innerText)||'').trim();})()"):
+                    if self.page.js("(function(){var t=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');return !t||!((t.value!==undefined?t.value:t.innerText)||'').trim();})()"):
                         clicked = "enter-sent"
                         break
                 except Exception:
@@ -1564,7 +1564,7 @@ class MuseEngine:
         """输入框里还留着什么（没发出去的附件 / 文字）；空串 = 输入框是空的。读不到时按空处理（不误判）。"""
         try:
             n = int(self.page.js(self._ATTACHED_COUNT_JS) or 0)
-            t = int(self.page.js("(function(){var t=document.querySelector('textarea,[contenteditable=true][role='textbox'],div[contenteditable=true]');return t?((t.value!==undefined?t.value:t.innerText)||'').length:0;})()") or 0)
+            t = int(self.page.js("(function(){var t=document.querySelector('textarea,[contenteditable=true][role=textbox],div[contenteditable=true]');return t?((t.value!==undefined?t.value:t.innerText)||'').length:0;})()") or 0)
         except Exception:  # noqa: BLE001
             return ""
         parts = []
