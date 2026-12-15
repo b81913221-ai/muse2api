@@ -1186,8 +1186,13 @@ class MuseEngine:
             return page
         try:
             body = (page.js("document.body ? document.body.innerText.slice(0,1200) : ''") or "").lower()
+            diag = page.js("(function(){return JSON.stringify({url:location.href,title:document.title,"
+                           "ta:document.querySelectorAll('textarea').length,"
+                           "ce:document.querySelectorAll('[contenteditable]').length});})()")
         except Exception:
             body = ""
+            diag = ""
+        log.warning("muse.ai 页面未就绪 diag=%s body=%r", diag, body[:300])
         self._close_page()
         if proxy and re.search(r"err_(?:proxy|tunnel)|proxy authentication|代理认证失败", body, re.I):
             raise MuseProxyError("账号代理浏览器连接失败，请检查节点或认证；未回退直连")
@@ -1197,7 +1202,7 @@ class MuseEngine:
         if re.search(r"log in|sign in|create an account|登录|use another account", body):
             raise MuseAuthError("会话已被 muse.ai 登出（可能被其它登录挤掉或触发风控），"
                                 "请用浏览器扩展重新导入 cookie")
-        raise MuseGenerationError("muse.ai 页面加载超时（未出现聊天输入框），请检查服务器网络后重试；未确认会话失效")
+        raise MuseGenerationError("muse.ai 页面加载超时（未出现聊天输入框）diag=%s body=%s" % (diag, body[:200]))
 
     def close_current_page(self):
         """显式释放当前线程所持有的页面和隔离上下文。"""
