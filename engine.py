@@ -1188,7 +1188,7 @@ class MuseEngine:
             body = (page.js("document.body ? document.body.innerText.slice(0,1200) : ''") or "").lower()
             diag = page.js("(function(){return JSON.stringify({url:location.href,title:document.title,"
                            "ta:document.querySelectorAll('textarea').length,"
-                           "ce:document.querySelectorAll('[contenteditable]').length});})()")
+                           "ce:document.querySelectorAll('[contenteditable]').length,""hyd:(document.querySelector('[data-hatch-shell-hydration-state]')||{}).getAttribute?document.querySelector('[data-hatch-shell-hydration-state]').getAttribute('data-hatch-shell-hydration-state'):null,""dis:document.querySelector('textarea')?document.querySelector('textarea').disabled:null,""conn:(document.body.innerText||'').indexOf('Connecting...')!==-1});})()")
         except Exception:
             body = ""
             diag = ""
