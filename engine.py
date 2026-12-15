@@ -1025,7 +1025,7 @@ class MuseEngine:
         while time.time() < deadline:
             try:
                 st = page.js("""(function(){
-                    if (document.readyState !== 'complete') return 'loading';
+                    if (document.readyState === 'loading') return 'loading';
                     var _ta=document.querySelector('textarea,[contenteditable='true'][role='textbox'],div[contenteditable='true']'); if (!_ta) return 'no-ta';
                     var h = document.querySelector('[data-hatch-shell-hydration-state]');
                     if (h && h.getAttribute('data-hatch-shell-hydration-state') !== 'hydrated') return 'hydrating';
